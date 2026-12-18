@@ -24,6 +24,8 @@ nav button[aria-selected=true]{background:var(--key);color:var(--ink);font-weigh
 #state{margin-top:auto;display:grid;grid-template-columns:auto 1fr auto;gap:.2rem .7rem;align-items:center;align-content:center;height:8.4rem;padding:0 1.2rem;font-size:1.25rem;border-top:1px solid var(--line);font-weight:600}
 #dot{width:.9rem;height:.9rem;border-radius:50%;background:#5c7088}#dot.on{background:var(--gr)}#dot.warm,#dot.held{background:var(--amber)}
 #fs{grid-column:3;grid-row:1/3;width:3.8rem;height:3.8rem;border-radius:.6rem;background:var(--key);display:grid;place-items:center}#fs:active{background:var(--cy);color:var(--on)}
+/* Not in full screen yet: the button pulses until it is tapped. No text. */
+#fs.hint{color:var(--cy);box-shadow:0 0 0 .15rem var(--cy);animation:fsh 1.6s ease-out infinite}@keyframes fsh{0%{box-shadow:0 0 0 .15rem var(--cy),0 0 0 .15rem rgba(0,181,223,.55)}70%,100%{box-shadow:0 0 0 .15rem var(--cy),0 0 0 1.1rem rgba(0,181,223,0)}}@media (prefers-reduced-motion:reduce){#fs.hint{animation:none}}
 #cnt{grid-column:2;font-size:1.15rem;font-weight:500;color:var(--soft)}
 
 /* Screens are one surface divided by fine lines. */
@@ -414,6 +416,7 @@ const mode = () => S.tab === 2 ? 'q' : S.tab === 3 ? 'm' : '';
 const moved = (name, v) => `${name} ${v ? Math.abs(v) + ' ' + side(v).toLowerCase() : 'straight'}`;
 /* One ball in words, without its speed. */
 const describe = b => [moved('Swing', b.swing), moved('Seam / Spin', b.seam), 'Line ' + (b.pan ? Math.abs(b.pan) + ' ' + side(b.pan).toLowerCase() : 'centre'), 'Length ' + (b.tilt ? Math.abs(b.tilt) + (b.tilt < 0 ? ' downward' : ' upward') : 'centre')].join(' &nbsp;·&nbsp; ');
+let fsOff = false; /* Set when the browser refuses full screen, so the button stops asking. */
 function paint() {
   enforce();
   while (S.plan.length < S.mo) S.plan.push([...S.plan[S.plan.length - 1]]); S.sel = Math.min(S.sel, S.mo - 1); save();
@@ -444,6 +447,7 @@ function paint() {
     all('[data-k^=jump]').forEach(b => b.hidden = run.m !== 'm');
   }
   const full = !!(document.fullscreenElement || document.webkitFullscreenElement); put($('fs'), ln(full ? 'min' : 'max')); $('fs').setAttribute('aria-label', full ? 'Leave full screen' : 'Full screen');
+  $('fs').classList.toggle('hint', !full && !fsOff && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled));
   put($('mst'), pwr === 'off' ? 'Machine off' : pwr === 'warm' ? 'Starting' : held ? 'Paused' : run ? 'Running' : 'Ready'); $('dot').className = held ? 'held' : pwr; put($('cnt'), count + (count === 1 ? ' ball' : ' balls'));
   $('pw').className = pwr === 'off' ? '' : 'on'; put($('pw').lastElementChild, pwr === 'off' ? 'Power on' : 'Power off');
   $('ps').className = held ? 'held' : ''; $('ps').setAttribute('aria-disabled', !run); put($('ps').lastElementChild, held ? 'Resume' : 'Pause'); put($('ps').firstElementChild, held ? IC.play : IC.pause);
@@ -475,8 +479,8 @@ document.addEventListener('click', e => {
   else if (b.id === 'skill') S.skill = !S.skill;
   else if (b.id === 'fs') { /* Browsers only allow this from a tap, and some refuse it. */
     const page = document.documentElement, full = document.fullscreenElement || document.webkitFullscreenElement;
-    try { const done = full ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (page.requestFullscreen || page.webkitRequestFullscreen).call(page); done?.catch?.(() => toast('Full screen is not available here')); }
-    catch (e) { toast('Full screen is not available here'); }
+    try { const done = full ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (page.requestFullscreen || page.webkitRequestFullscreen).call(page); done?.catch?.(() => { fsOff = true; toast('Full screen is not available here'); paint(); }); }
+    catch (e) { fsOff = true; toast('Full screen is not available here'); }
   }
   else if (b.id === 'pw') {
     /* Power off during a session needs a second tap. Power on sends the machine everything it must know. */
