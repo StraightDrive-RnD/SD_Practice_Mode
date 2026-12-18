@@ -117,7 +117,10 @@ nav{grid-row:2;grid-column:1/-1;display:flex;gap:.3rem;padding:0 .8rem .8rem}nav
 footer{grid-template-columns:13.5rem 12rem minmax(0,1fr)}
 .tile{padding:1.4rem 1.8rem}.tile .k{height:5.8rem}
 #p0{grid-template:1fr 1fr/1fr 1fr}#p0 .tile:first-child{grid-column:1/-1}#p0 .tile:first-child .val{font-size:10rem}#p0 .tile .val{font-size:8.6rem}#p0 .tile:not(:first-child){border-top:1px solid var(--line)}#p0 .tile:nth-child(2){border-left:0}#p0 .dir svg{width:5.6rem}
-#p1 .tile .val{font-size:11rem}#p1 .dir svg{width:9rem}
+/* Line & Length upright: one tile above the other, controls on the left, the arrow tall on the right. */
+#p1{grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}#p1 .tile{display:grid;grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr) 19rem;column-gap:2.4rem;padding:1.8rem 2.2rem;border-left:0}#p1 .tile+.tile{border-top:1px solid var(--line)}
+#p1 .mid{display:contents}#p1 .tile>*,#p1 .mid>*{grid-column:1}#p1 .tile .val{align-self:center;display:flex;align-items:baseline;gap:1.6rem;font-size:12.5rem}#p1 .tile .val small{font-size:3rem;margin:0}
+#p1 .mid>.dir{grid-column:2;grid-row:1/6;align-self:center;justify-self:center}#p1 .dir svg{width:13.5rem}#p1 .tile .k{height:6.6rem}
 #p2{grid-template:repeat(3,minmax(0,1fr)) auto/minmax(0,1fr)}#p2 .tile{border-left:0;border-top:1px solid var(--line);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 21rem;column-gap:1.6rem}#p2 .tile:first-child{border-top:0}
 #p2 .tile h2{grid-column:1/-1}#p2 .tile .art{display:none}#p2 .tile .two{align-self:center}#p2 .tile .val{font-size:8rem}.sumline{flex-wrap:wrap}#skill{margin:0;flex:1 1 100%}
 #p3{grid-template:auto minmax(0,1fr) minmax(0,1fr) auto/1fr 1fr}#p3 .tile{padding:1.2rem 1.6rem}#p3 .tile:nth-child(4){border-left:0}#p3 .tile:nth-child(n+4){border-top:1px solid var(--line)}
